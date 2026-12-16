@@ -83,3 +83,8 @@ body.login { background:#f5f2eb; color:#28251f; }
 @media(max-width:1200px) { .xdj-metrics,.xdj-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:782px) { .xdj-admin #wpcontent { padding-left:12px; } .xdj-admin .wrap { margin-right:12px; } .xdj-welcome { padding:22px; flex-direction:column; align-items:flex-start; } .xdj-workbench .xdj-welcome h2 { font-size:25px; } .xdj-panel-grid { grid-template-columns:1fr; gap:0; } .xdj-service-panel { flex-direction:column; } .xdj-shortcut { padding:16px; } }
 @media(max-width:480px) { .xdj-metrics,.xdj-shortcuts { grid-template-columns:1fr; gap:12px; } .xdj-panel { padding:18px; } .login #login { width:auto; margin-inline:20px; } }
+.xdj-admin .xdj-reminders { display:flex; gap:8px; flex-wrap:wrap; }
+.xdj-admin .xdj-lead { margin-block:16px; overflow-wrap:anywhere; }
+.xdj-admin .xdj-lead summary { cursor:pointer; color:#98251d; padding-block:12px; }
+.xdj-admin .xdj-lead details form > label { display:inline-block; margin:8px 12px 8px 0; }
+.xdj-admin .xdj-panel { overflow-x:auto; }

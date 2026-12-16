@@ -8,7 +8,7 @@ if (!PLL()->options['browser']) {
     PLL()->options->save_all();
 }
 $data=xdj_source_data();$version=$data['revision'].'-5';
-if (get_option('xdj_complete_revision')===$version) { WP_CLI::success('Content migration already current.'); return; }
+if (get_option('xdj_complete_revision')===$version) { require __DIR__.'/upgrade.php'; return; }
 $langs=['zh-hans','zh-hant','en','fr','de','it','es'];
 foreach($langs as $lang)if(!PLL()->model->get_language($lang))WP_CLI::error('Missing language: '.$lang);
 function xdj_migration_text($key,$lang) { $GLOBALS['xdj_render_language']=$lang;return xdj_t($key); }
@@ -112,3 +112,4 @@ foreach($groups as $group)pll_save_post_translations($group);
 update_option('xdj_site_archive',$data);update_option('xdj_complete_revision',$version);
 unset($GLOBALS['xdj_render_language']);delete_transient('pll_languages_list');flush_rewrite_rules();
 WP_CLI::success('Completed galleries, four translated categories, German products and seven-language page groups.');
+require __DIR__.'/upgrade.php';

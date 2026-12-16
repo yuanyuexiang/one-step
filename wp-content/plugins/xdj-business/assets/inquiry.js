@@ -1,5 +1,5 @@
 document.querySelectorAll('.inquiry-form').forEach(form => {
-    let key=crypto.randomUUID();
+    let key = form.elements.request_key.value;
     const locale=form.dataset.locale||'zh-hans';
     const messages={
         'zh-hans':['请至少填写邮箱或联系电话。','正在保存，请稍候…','暂时无法提交，请检查内容后重试。'],
@@ -20,15 +20,21 @@ document.querySelectorAll('.inquiry-form').forEach(form => {
         event.preventDefault();
         const button=form.querySelector('button[type=submit]'),result=form.querySelector('.form-result');
         const values=Object.fromEntries(new FormData(form));values.locale=locale;values.source_url=location.origin+location.pathname;
+        delete values.action;
+        delete values.request_key;
         if(!values.email&&!values.phone){result.textContent=text[0];return;}
         button.disabled=true;result.textContent=text[1];
         try{
             const response=await fetch(form.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify(values)});
             const data=await response.json();
-            if(!response.ok){if(response.status===409)key=crypto.randomUUID();throw new Error(text[2]);}
+            if (!response.ok || !data.saved || !data.reference) {
+                if (response.status === 409) key = crypto.randomUUID();
+                throw new Error(text[2]);
+            }
+            form.dispatchEvent(new Event('xdj-saved', {bubbles:true}));
             result.textContent=`${form.dataset.saved}: ${data.reference}. ${form.dataset.savedNote}`;
             // Preserve the product/source context and selections for a follow-up enquiry.
             for(const name of ['name','email','phone','message'])form.elements[name].value='';form.elements.consent.checked=false;key=crypto.randomUUID();
-        }catch(error){result.textContent=error.message||text[2];}finally{button.disabled=false;}
+        }catch(error){result.textContent=text[2];}finally{button.disabled=false;}
     });
 });

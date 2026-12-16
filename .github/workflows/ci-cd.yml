@@ -60,11 +60,19 @@ jobs:
           docker compose exec -T scheduler wp eval-file /tmp/admin-workbench.php
           docker compose cp tests/security-smoke.php scheduler:/tmp/security-smoke.php
           docker compose exec -T -e ONESTEP_CI=1 scheduler wp eval-file /tmp/security-smoke.php
+          docker compose cp tests/growth-smoke.php scheduler:/tmp/growth-smoke.php
+          docker compose exec -T -e ONESTEP_CI=1 scheduler wp eval-file /tmp/growth-smoke.php
           python3 tests/security-http-smoke.py
           python3 tests/complete-site-smoke.py
           python3 tests/browser-language-smoke.py
           docker compose cp tests/image-variants.php scheduler:/tmp/image-variants.php
           docker compose exec -T -e ONESTEP_CI=1 scheduler wp eval-file /tmp/image-variants.php
+      - name: Exercise mobile navigation, discovery and both form transports
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install playwright==1.58.0
+          .venv/bin/python -m playwright install --with-deps chromium
+          .venv/bin/python tests/browser-growth-smoke.py
       - name: Stop CI stack
         if: always()
         run: docker compose down
@@ -150,7 +158,7 @@ jobs:
           ssh_opts=(-i ~/.ssh/onestep -o StrictHostKeyChecking=yes -o BatchMode=yes)
           # shellcheck disable=SC2029 # Validated release path expands locally.
           ssh "${ssh_opts[@]}" "$remote" "umask 077; mkdir -p '$target'"
-          scp "${ssh_opts[@]}" docker-compos.production.yaml wordpress.image scheduler.image "$remote:$target/"
+          scp "${ssh_opts[@]}" docker-compos.production.yaml docker/backup.sh wordpress.image scheduler.image "$remote:$target/"
           # Login via stdin; the subsequent remote shell removes temporary credentials.
           # shellcheck disable=SC2029
           printf '%s' "$REGISTRY_TOKEN" | ssh "${ssh_opts[@]}" "$remote" "umask 077; export DOCKER_CONFIG='$target/.docker'; mkdir -p \"\$DOCKER_CONFIG\"; docker login ghcr.io -u '$REGISTRY_USER' --password-stdin || { rm -rf \"\$DOCKER_CONFIG\"; exit 1; }"
@@ -209,7 +217,7 @@ jobs:
             backup_dir="/opt/onestep/backups/$(date -u +%Y%m%dT%H%M%SZ)-${release_dir##*/}"
             mkdir -p "$backup_dir"
             printf '%s\n' "$release_dir" > /opt/onestep/state/pending
-            "${compose[@]}" stop scheduler wordpress
+            "${compose[@]}" stop backup scheduler wordpress
             # shellcheck disable=SC2016
             "${compose[@]}" exec -T db sh -c 'MYSQL_PWD="$(cat /run/secrets/db_root_password)" exec mysqldump -uroot --single-transaction --routines --triggers --events --no-tablespaces "$MYSQL_DATABASE"' > "$backup_dir/database.sql"
             test -s "$backup_dir/database.sql"
@@ -226,7 +234,7 @@ jobs:
           for lang in zh-hans zh-hant en fr de it es; do
             curl --fail --silent --show-error --location --retry 18 --retry-all-errors --retry-delay 10 --connect-timeout 5 --max-time 20 "https://ai-onestep.com/$lang/" -o /dev/null
           done
-          "${compose[@]}" up -d --no-build scheduler
+          "${compose[@]}" up -d --no-build scheduler backup
           actual=$(docker inspect --format '{{.Config.Image}}' "$("${compose[@]}" ps -q scheduler)")
           [[ "$actual" == "$ONESTEP_SCHEDULER_IMAGE" ]]
           if [[ -f /opt/onestep/state/current ]]; then cp /opt/onestep/state/current /opt/onestep/state/previous; fi

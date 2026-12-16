@@ -14,33 +14,11 @@ function xdj_words(){
 }
 function xdj_page_url($slug,$language=null){$language=$language?:xdj_lang();$p=get_page_by_path($slug);if($p&&function_exists('pll_get_post')){$id=pll_get_post($p->ID,$language);if($id)return get_permalink($id);}return home_url('/'.$slug.'/');}
 add_filter('pll_get_post_types',function($types){foreach(['product','solution','case_study','market'] as $t)$types[$t]=$t;return $types;});
-add_shortcode('xdj_catalogue',function(){
- $w=xdj_words();$q=new WP_Query(['post_type'=>'product','posts_per_page'=>60,'lang'=>xdj_lang()]);ob_start();echo '<p class="form-note">'.esc_html($w[11]).'</p><div class="catalogue">';
- while($q->have_posts()){$q->the_post();echo '<a class="service-card" href="'.esc_url(get_permalink()).'">';if(has_post_thumbnail())the_post_thumbnail('medium',['loading'=>'lazy']);echo '<h3>'.esc_html(get_the_title()).'</h3><span>↗</span></a>';}
- wp_reset_postdata();echo '</div>';if(!$q->found_posts)echo '<p><a href="'.esc_url(xdj_page_url('services','en')).'">English catalogue →</a></p>';return ob_get_clean();
-});
-add_filter('do_shortcode_tag',function($output,$tag){
- if($tag!=='xdj_inquiry_form')return $output;$lang=xdj_lang();
- $labels=[
- 'en'=>['Local preview: saved to this site; no external email is sent.','Your name *','Restaurant country *','Choose','United Kingdom','France','Germany','Italy','Spain','China','Other','Email','Phone','Provide email or phone.','Service *','Menu design & printing','Ordering & POS','Restaurant equipment','Other enquiry','Your requirements *','City, product, quantity and preferred timing.','I agree to be contacted about this enquiry.','Submit enquiry ↗'],
- 'fr'=>['Aperçu local : demande enregistrée, aucun e-mail envoyé.','Votre nom *','Pays du restaurant *','Choisir','Royaume-Uni','France','Allemagne','Italie','Espagne','Chine','Autre','E-mail','Téléphone','Indiquez un e-mail ou un téléphone.','Service *','Menus et impression','Commande et caisse','Équipement du restaurant','Autre demande','Votre besoin *','Ville, produit, quantité et délai souhaité.','J’accepte d’être contacté au sujet de cette demande.','Envoyer ↗'],
- 'de'=>['Lokale Vorschau: gespeichert, keine externe E-Mail.','Ihr Name *','Land des Restaurants *','Auswählen','Vereinigtes Königreich','Frankreich','Deutschland','Italien','Spanien','China','Andere','E-Mail','Telefon','E-Mail oder Telefon angeben.','Leistung *','Speisekarten und Druck','Bestellung und Kasse','Restaurantausstattung','Andere Anfrage','Ihr Bedarf *','Stadt, Produkt, Menge und gewünschter Termin.','Ich stimme der Kontaktaufnahme zu dieser Anfrage zu.','Anfrage senden ↗'],
- 'it'=>['Anteprima locale: salvato, nessuna e-mail esterna.','Nome *','Paese del ristorante *','Seleziona','Regno Unito','Francia','Germania','Italia','Spagna','Cina','Altro','E-mail','Telefono','Inserisci e-mail o telefono.','Servizio *','Menu e stampa','Ordinazione e cassa','Attrezzature','Altra richiesta','La tua esigenza *','Città, prodotto, quantità e tempi desiderati.','Acconsento a essere contattato per questa richiesta.','Invia richiesta ↗'],
- 'es'=>['Vista local: guardado, no se envía correo externo.','Tu nombre *','País del restaurante *','Seleccionar','Reino Unido','Francia','Alemania','Italia','España','China','Otro','Correo electrónico','Teléfono','Indica correo o teléfono.','Servicio *','Menús e impresión','Pedidos y caja','Equipamiento','Otra consulta','Tu necesidad *','Ciudad, producto, cantidad y fecha deseada.','Acepto que me contacten sobre esta consulta.','Enviar consulta ↗']];
- $source=['本地开发测试：提交将保存在本站后台，暂不发送外部邮件。','你的称呼 *','门店所在国家 *','请选择','英国','法国','德国','意大利','西班牙','中国','其他国家','电子邮箱','联系电话','邮箱与电话至少填写一项。','感兴趣的服务 *','菜单设计与印刷','点餐与收银','门店与后厨设备','其他咨询','说说你的需求 *','例如：门店所在城市、需要的产品、数量和期望安排。','我同意将以上信息用于处理本次咨询及联系跟进。','提交需求 ↗'];
- if(isset($labels[$lang]))$output=strtr($output,array_combine($source,array_map('esc_html',$labels[$lang])));
- return str_replace('<form class="inquiry-form"','<form data-locale="'.esc_attr($lang).'" class="inquiry-form"',$output);
-},10,2);
 function xdj_video_markup($ids){$out='<div class="video-library">';foreach($ids as $id){$url=wp_get_attachment_url($id);if(!$url)continue;$poster=content_url('/uploads/legacy/'.pathinfo(basename($url),PATHINFO_FILENAME).'-poster.jpg');$poster=xdj_image_attributes($poster,'100vw',1280)['src']??$poster;$out.='<figure><video poster="'.esc_url($poster).'" controls playsinline width="1280" height="720" preload="none" src="'.esc_url($url).'" style="max-width:100%;width:100%"><a href="'.esc_url($url).'">MP4</a></video><figcaption>'.esc_html(get_the_title($id)).'</figcaption></figure>';}return $out.'</div>';}
 add_shortcode('xdj_video_library',function(){return xdj_video_markup(get_option('xdj_video_library',[]));});
 add_filter('the_content',function($content){if(is_singular('product')&&in_the_loop()&&is_main_query()){$ids=get_post_meta(get_the_ID(),'_legacy_videos',true);if($ids)$content.=xdj_video_markup($ids);}return $content;});
 function xdj_video_page_url(){ $pages=get_posts(['post_type'=>'page','meta_key'=>'_xdj_page_key','meta_value'=>'videos','lang'=>xdj_lang(),'numberposts'=>1]);return $pages?get_permalink($pages[0]->ID):''; }
 add_shortcode('xdj_intro_video',function(){ $p=get_posts(['post_type'=>'attachment','meta_key'=>'_legacy_video','meta_value'=>'b943eeb0-1693-47e1-83fd-fb175a6be7cb.mp4','lang'=>'','numberposts'=>1]);return $p?xdj_video_markup([$p[0]->ID]):''; });
-add_filter('do_shortcode_tag',function($output,$tag){
-    if($tag!=='xdj_inquiry_form'||xdj_lang()!=='zh-hant')return $output;
-    return strtr($output,['你的称呼'=>'你的稱呼','门店所在国家'=>'門店所在國家','请选择'=>'請選擇','电子邮箱'=>'電子信箱','联系电话'=>'聯絡電話','邮箱与电话至少填写一项。'=>'信箱與電話至少填寫一項。','感兴趣的服务'=>'感興趣的服務','菜单设计与印刷'=>'菜單設計與印刷','点餐与收银'=>'點餐與收銀','门店与后厨设备'=>'門店與後廚設備','其他咨询'=>'其他諮詢','说说你的需求'=>'說說你的需求','例如：门店所在城市、需要的产品、数量和期望安排。'=>'例如：門店所在城市、需要的產品、數量和期望安排。','我同意将以上信息用于处理本次咨询及联系跟进。'=>'我同意將以上資訊用於處理本次諮詢及聯絡跟進。','提交需求'=>'提交需求','英国'=>'英國','法国'=>'法國','德国'=>'德國','意大利'=>'義大利','中国'=>'中國','其他国家'=>'其他國家']);
-},11,2);
-
 // Polylang's locale matcher does not map Chinese script/Hong Kong hints to zh_TW.
 add_filter('pll_preferred_language', function ($slug, $from_cookie) {
     if ($from_cookie || !PLL()->options['browser']) return $slug;

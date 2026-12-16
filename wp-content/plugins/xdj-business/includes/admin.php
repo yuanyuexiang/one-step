@@ -110,6 +110,7 @@ function xdj_render_workbench() {
             <?php if ($edit): ?><a href="<?php echo esc_url(admin_url('edit.php?post_type=product')); ?>"><span>已发布产品</span><strong><?php echo esc_html(number_format_i18n(xdj_workbench_count('product'))); ?></strong><small>各语言版本合计，排除兼容别名</small></a><a href="<?php echo esc_url(admin_url('edit.php?post_type=product&post_status=draft')); ?>"><span>产品草稿</span><strong><?php echo esc_html(number_format_i18n(xdj_workbench_count('product','draft'))); ?></strong><small>待编辑或审核的产品版本</small></a><?php endif; ?>
             <?php if ($edit_pages): ?><a href="<?php echo esc_url(admin_url('edit.php?post_type=page')); ?>"><span>已发布页面</span><strong><?php echo esc_html(number_format_i18n(xdj_workbench_count('page'))); ?></strong><small>包含各语言页面版本</small></a><?php endif; ?>
         </div>
+        <?php if ($admin) xdj_lead_alerts(); ?>
         <h3 class="xdj-section-title">常用操作</h3><div class="xdj-shortcuts">
             <?php
             if ($edit) xdj_workbench_link('post-new.php?post_type=product','新增产品','整理介绍、图片与分类','dashicons-products');

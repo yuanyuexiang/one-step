@@ -30,6 +30,10 @@ add_filter('wp_get_attachment_image_attributes', function ($attributes) {
     return array_merge($attributes, xdj_image_attributes($attributes['src'] ?? '', $attributes['sizes'] ?? '(max-width: 600px) 50vw, 400px', 768));
 });
 add_filter('the_content', function ($html) {
+    // Imported media may still use the original development port.
+    if (wp_get_environment_type() === 'local') {
+        $html = preg_replace('~http://localhost:[0-9]+/wp-content/uploads/~', content_url('/uploads/'), $html);
+    }
     if (!class_exists('WP_HTML_Tag_Processor')) return $html;
     $tags = new WP_HTML_Tag_Processor($html);
     while ($tags->next_tag('IMG')) {

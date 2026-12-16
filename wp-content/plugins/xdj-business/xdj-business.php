@@ -48,3 +48,9 @@ require_once __DIR__ . '/includes/performance.php';
 require_once __DIR__ . '/includes/admin.php';
 
 require_once __DIR__ . '/includes/security.php';
+
+require_once __DIR__.'/includes/catalog.php';
+require_once __DIR__.'/includes/form.php';
+require_once __DIR__.'/includes/leads.php';
+require_once __DIR__.'/includes/metrics.php';
+require_once __DIR__.'/includes/assistant.php';

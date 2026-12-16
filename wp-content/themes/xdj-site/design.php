@@ -46,30 +46,25 @@ function xdj_design_image($position, $image = 0) {
 }
 
 function xdj_design_product_url($position) {
-    $posts = get_posts(['post_type'=>'product', 'lang'=>xdj_lang(), 'numberposts'=>1,
-        'meta_key'=>'_xdj_position', 'meta_value'=>$position + 1,
-        'meta_query'=>[['key'=>'_xdj_alias_of','compare'=>'NOT EXISTS']]]);
-    return $posts ? get_permalink($posts[0]->ID) : xdj_page_url('services');
+    $post = xdj_products()[$position + 1] ?? null;
+    return $post ? get_permalink($post) : xdj_page_url('services');
 }
 
 function xdj_design_cards($category) {
     // Two representative items per category; full catalogue remains unchanged.
     $positions = ['print'=>[2,7], 'ordering'=>[8,10], 'management'=>[11,13], 'kitchen'=>[16,18]];
-    $query = new WP_Query(['post_type'=>'product', 'lang'=>xdj_lang(), 'posts_per_page'=>2,
-        'meta_key'=>'_xdj_position', 'orderby'=>'meta_value_num', 'order'=>'ASC',
-        'meta_query'=>[['key'=>'_xdj_position','value'=>$positions[$category],'compare'=>'IN','type'=>'NUMERIC'],
-            ['key'=>'_xdj_alias_of','compare'=>'NOT EXISTS']]]);
+    $products = xdj_products();
     echo '<div class="catalogue">';
-    while ($query->have_posts()) {
-        $query->the_post();
-        $position = (int)get_post_meta(get_the_ID(), '_xdj_position', true) - 1;
+    foreach ($positions[$category] as $number) {
+        if (!isset($products[$number])) continue;
+        $product = $products[$number];
+        $position = $number - 1;
         // Use an existing clean device image instead of a video title card.
         $image = in_array($position, [9,10], true) ? 1 : 0;
-        echo '<a class="service-card" href="'.esc_url(get_permalink()).'">';
-        echo xdj_image_html(xdj_design_image($position, $image), get_the_title(), 768,
+        echo '<a class="service-card" href="'.esc_url(get_permalink($product)).'">';
+        echo xdj_image_html(xdj_design_image($position, $image), get_the_title($product), 768,
             ['loading'=>'lazy','width'=>600,'height'=>450], '(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 22vw');
-        echo '<span class="product-type">'.esc_html(xdj_t($category)).'</span><h3>'.esc_html(get_the_title()).'</h3><span class="card-arrow" aria-hidden="true">↗</span></a>';
+        echo '<span class="product-type">'.esc_html(xdj_t($category)).'</span><h3>'.esc_html(get_the_title($product)).'</h3><span class="card-arrow" aria-hidden="true">↗</span></a>';
     }
-    wp_reset_postdata();
     echo '</div>';
 }

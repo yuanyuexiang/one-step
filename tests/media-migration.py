@@ -1,6 +1,7 @@
 import json,re,urllib.request,subprocess,concurrent.futures
 from pathlib import Path
-base='http://localhost:8080'
+import os
+base = os.environ.get('SITE_TEST_URL', 'http://localhost:8080').rstrip('/')
 m=json.load(open('migration/media-map.json'))
 files=sorted(set(v for v in m.values() if v))
 def check(name):

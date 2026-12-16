@@ -6,7 +6,11 @@ add_action('wp_head',function(){
     if(is_singular()){
         $id=get_queried_object_id();$description=get_post_meta($id,'_xdj_description',true)?:wp_strip_all_tags(strip_shortcodes(get_post_field('post_content',$id)));
         if(!$description)$description=get_the_title($id).' · '.$w[6];
+        $market = get_post_meta($id, '_xdj_market', true);
+        if (isset(XDJ_MARKETS[$market])) $description = get_the_title($id).' — '.xdj_copy($market);
+        if (is_front_page()) $description = $w[6].' · '.$w[7];
         if(is_singular('product')){
+            $description = xdj_brief(get_post($id)) ?: $description;
             $images=[];foreach(get_post_meta($id,'_xdj_gallery',true)?:[] as $image)$images[]=xdj_media_url($image['file']);
             $schema=['@context'=>'https://schema.org','@type'=>'Product','name'=>get_the_title($id),'url'=>get_permalink($id),'description'=>$description,'image'=>$images,'brand'=>['@type'=>'Brand','name'=>'One Step Group'],'category'=>xdj_t(get_post_meta($id,'_xdj_category',true))];
         }

@@ -2,6 +2,7 @@
 <a class="skip" href="#main"><?php echo esc_html(xdj_design_text('skip')); ?></a><div class="notice"><span>小当家 · ONE STEP GROUP</span><a href="tel:+441416286277">+44 (0)141 628 6277</a><span>WeChat · a01414166669</span></div>
 <header><a class="brand" href="<?php echo esc_url(function_exists('pll_home_url')?pll_home_url():home_url('/')); ?>"><img class="brand-logo" src="<?php echo esc_url(get_theme_file_uri('assets/logo.png')); ?>" alt="小當家 · One Step Group" width="682" height="412"></a>
 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="<?php echo esc_attr(xdj_design_text('menu')); ?>"><span aria-hidden="true">☰</span></button>
+<?php wp_print_inline_script_tag(file_get_contents(get_theme_file_path('assets/menu.js'))); ?>
 <nav id="primary-navigation" aria-label="<?php echo esc_attr(xdj_design_text('menu')); ?>"><ul>
 <li><details class="nav-dropdown"><summary><?php echo esc_html($w[1]); ?></summary><div><a href="<?php echo esc_url(xdj_page_url('services')); ?>"><?php echo esc_html(xdj_t('all')); ?></a><?php foreach(['print','ordering','management','kitchen'] as $key):?><a href="<?php echo esc_url(xdj_category_url($key)); ?>"><?php echo esc_html(xdj_t($key)); ?></a><?php endforeach;?></div></details></li>
 <li><a href="<?php echo esc_url(xdj_content_url('cases')); ?>"><?php echo esc_html(xdj_t('cases')); ?></a></li>

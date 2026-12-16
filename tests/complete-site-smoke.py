@@ -12,6 +12,8 @@ import urllib.parse
 import urllib.request
 
 BASE = os.environ.get('SITE_TEST_URL', 'http://localhost:8080').rstrip('/')
+if urllib.parse.urlsplit(BASE).hostname in ('ai-onestep.com','www.ai-onestep.com'):
+    raise RuntimeError('This test writes an inquiry. Use an isolated test site.')
 LANGUAGES = ['zh-hans', 'zh-hant', 'en', 'fr', 'de', 'it', 'es']
 COUNTS = {'print': 7, 'ordering': 3, 'management': 3, 'kitchen': 5}
 
@@ -56,16 +58,43 @@ for language in LANGUAGES:
     catalogue_body = read(catalogue)
     products = list(dict.fromkeys(url for url in links(catalogue_body) if '/products/' in url))
     assert len(products) == 18, (language, len(products))
+    descriptions = set()
+    services = []
     for product in products:
         detail = read(product)
         assert 'data-gallery-index="0"' in detail and 'id="product-enquiry"' in detail
         assert 'breadcrumbs' in detail and 'product-summary' in detail
+        service = re.search(r'<select name="service".*?</select>', detail, re.S).group()
+        services.append(re.search(r'<option value="([a-z]+)"\s+selected', service).group(1))
+        visible = re.sub(r'<[^>]+>', '', detail)
+        assert not re.search(r'(?<![0-9])(?:1977|00000)(?![0-9])', visible), (language, 'legacy text')
+        assert 'class="inquiry-form" method="post"' in detail
+        descriptions.add(re.search(r'<meta name="description" content="([^"]+)"', detail).group(1))
         if language == 'zh-hant' and not first_product:
             first_product = product
+    assert services == ['print']*7 + ['ordering']*3 + ['equipment']*8, (language, services)
+    assert len(descriptions) == 18, (language, 'duplicate product descriptions')
+    markets = re.findall(r'data-market="([A-Z]+)" href="([^"]+)"', body)
+    assert len(markets) == 6, (language, markets)
+    for code, url in markets:
+        market = read(url)
+        assert 'id="market-enquiry"' in market and '/'+language+'/' in url
+        assert re.search(rf'value="{code}"\s+selected', market) and market.count('hreflang=') >= 7
     assistant = json.loads(read(BASE + '/wp-json/xdj/v1/assistant?' + urllib.parse.urlencode({'q': 'menu', 'lang': language})))
     assert assistant['mode'] == 'local-search' and assistant['results'], language
     assert all('/' + language + '/' in row['url'] for row in assistant['results']), language
     print(language, 'complete home, categories, pages, manuals, products and assistant OK', flush=True)
+
+# Check text surfaced outside theme rendering, including published aliases.
+page = 1
+while True:
+    items = json.loads(read(f'{BASE}/wp-json/wp/v2/product?per_page=100&_fields=id,content,excerpt&page={page}'))
+    for item in items:
+        text = re.sub(r'<[^>]+>', '', item['content']['rendered'] + item['excerpt']['rendered'])
+        assert not re.search(r'(?<![0-9])(?:1977|00000)(?![0-9])', text), ('REST product', item['id'])
+    if len(items) < 100:
+        break
+    page += 1
 
 # A submitted product enquiry must carry a real product and same-origin source page.
 detail = read(first_product)
@@ -78,7 +107,7 @@ request = urllib.request.Request(BASE + '/wp-json/xdj/v1/inquiry', json.dumps(pa
                                  {'Content-Type': 'application/json', 'Idempotency-Key': str(uuid.uuid4()), 'Origin': BASE})
 with urllib.request.urlopen(request) as response:
     data = json.load(response)
-    assert response.status == 201 and data['saved'] and data['notification'] == 'pending'
+    assert response.status == 201 and data['saved'] and data['notification'] in ('disabled','pending')
 print('Product enquiry context accepted:', data['reference'])
 
 # Canonical taxonomy routes, legacy compatibility, search and discoverability endpoints.

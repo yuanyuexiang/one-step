@@ -2,6 +2,10 @@
 
 小当家七语独立站：WordPress、免费 Polylang、MySQL、自有主题与业务插件。生产地址 https://ai-onestep.com ，通过 Docker Compose 接入共享服务器已有 Traefik；不修改 Beacon。
 
+## 官网优化与本地验收
+
+[六阶段验收与运营指南](docs/官网六阶段本地验收与运营指南.md) 包含本地预览入口、双因素绑定、询盘分配与跟进、市场页、统计、资料助手、每日备份和隔离恢复演练。优化版本只在本地验收，本文中的生产记录为此前版本。
+
 ## 本地运行
 
 启动 Docker Desktop，在仓库根目录执行：
@@ -51,7 +55,7 @@ python3 tests/media-migration.py
 python3 ops/deploy/validate.py
 ```
 
-前三项会写入带标记的测试询盘，只用于本地/隔离环境。媒体检查需要本地迁移文件和 `ffmpeg`。CI 从空数据库建立夹具，执行迁移两次并验证翻译关系和页面功能。
+询盘和完整站点检查会写入带标记的测试询盘，只用于本地或隔离环境。媒体检查需要本地迁移文件和 `ffmpeg`。CI 从空数据库建立夹具，执行迁移两次并验证翻译关系和页面功能。
 
 推送 `master` 触发 GitHub Actions 检查、构建 GHCR digest 镜像、SSH 备份和发布。生产使用 `docker-compos.production.yaml`、`onestep` 项目和独立卷，只共享 `matrix-network`/Traefik。配置、发布状态与失败恢复见 [云部署与 GitHub Actions](docs/云部署与GitHubActions.md)。任何密钥、`.env.local`、询盘数据和原始抓取文件均不得提交。
 

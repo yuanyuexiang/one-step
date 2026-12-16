@@ -1,25 +1,5 @@
 (() => {
     'use strict';
-    const menuToggle = document.querySelector('.nav-toggle');
-    const siteHeader = menuToggle?.closest('header');
-    if (menuToggle && siteHeader) {
-        document.documentElement.classList.add('nav-ready');
-        const closeMenu = () => {
-            siteHeader.removeAttribute('data-nav-open');
-            menuToggle.setAttribute('aria-expanded', 'false');
-        };
-        menuToggle.addEventListener('click', () => {
-            const open = menuToggle.getAttribute('aria-expanded') !== 'true';
-            siteHeader.toggleAttribute('data-nav-open', open);
-            menuToggle.setAttribute('aria-expanded', String(open));
-        });
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
-                closeMenu(); menuToggle.focus();
-            }
-        });
-        window.matchMedia('(max-width: 600px)').addEventListener('change', closeMenu);
-    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     document.querySelectorAll('[data-carousel]').forEach(carousel => {
         const slides = [...carousel.querySelectorAll('[data-slide]')];
@@ -109,17 +89,6 @@
     }
     const assistant = document.querySelector('[data-assistant]');
     document.querySelector('[data-open-assistant]')?.addEventListener('click', () => assistant?.showModal());
-    assistant?.querySelector('form').addEventListener('submit', async event => {
-        event.preventDefault(); const button = event.target.querySelector('button'), box=assistant.querySelector('.assistant-results');
-        button.disabled=true; box.textContent='…';
-        try {
-            const url=new URL(assistant.dataset.endpoint); url.searchParams.set('q',event.target.elements.q.value); url.searchParams.set('lang',assistant.dataset.language);
-            const useAI=assistant.querySelector('[name="ai_consent"]')?.checked;
-            const response=useAI?await fetch(assistant.dataset.chatEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:event.target.elements.q.value,lang:assistant.dataset.language,consent:true})}):await fetch(url); if(!response.ok)throw new Error(String(response.status)); const data=await response.json();
-            box.replaceChildren(); const intro=document.createElement('p');intro.textContent=data.message;box.append(intro);
-            for(const item of data.results){const article=document.createElement('article'),a=document.createElement('a'),p=document.createElement('p');a.href=item.url;a.textContent=item.title+' ↗';p.textContent=item.excerpt;article.append(a,p);box.append(article);}
-        } catch {box.textContent=assistant.querySelector('p').textContent;} finally {button.disabled=false;}
-    });
     document.querySelectorAll('.nav-dropdown').forEach(detail => detail.addEventListener('toggle', () => {if(detail.open)document.querySelectorAll('.nav-dropdown').forEach(other => {if(other!==detail)other.open=false;});}));
     document.addEventListener('click', event => {document.querySelectorAll('details.nav-dropdown[open],details.header-search[open],details.language-switcher[open]').forEach(detail => {if(!detail.contains(event.target))detail.open=false;});});
     document.addEventListener('keydown', event => {
@@ -127,5 +96,102 @@
         const language = document.querySelector('details.language-switcher[open]');
         if (language?.contains(document.activeElement)) language.querySelector('summary').focus();
         document.querySelectorAll('details[open]').forEach(detail => detail.open = false);
+    });
+})();
+
+(() => {
+    const dialog = document.querySelector('[data-assistant]');
+    if (!dialog) return;
+    const search = dialog.querySelector('#assistant-form');
+    const results = dialog.querySelector('.assistant-results');
+    const review = dialog.querySelector('.draft-review');
+    const draft = review.querySelector('form');
+    function element(tag, text) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        return node;
+    }
+    async function lookup(endpoint, question, consent) {
+        const response = await fetch(endpoint, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({q:question,lang:dialog.dataset.language,consent})
+        });
+        if (!response.ok) throw new Error('Search unavailable');
+        return response.json();
+    }
+    function prepare(question, items) {
+        const primary = items[0];
+        const fields = draft.elements;
+        fields.product_id.value = items.length === 1 ? primary.product : 0;
+        fields.service.value = primary && items.every(item => item.service === primary.service) ? primary.service : 'other';
+        fields.topic.value = items.map(item => item.title).join(' / ').slice(0,120);
+        const lines = [dialog.dataset.question + ' · ' + question];
+        for (const item of items) lines.push(item.title + ' — ' + item.spec);
+        const message = lines.join('\n');
+        if (fields.message.value && fields.message.value !== fields.message.dataset.generated) {
+            fields.message.value = (fields.message.value + '\n' + message).slice(0,5000);
+        } else fields.message.value = message;
+        fields.message.dataset.generated = message;
+        fields.consent.checked = false;
+        draft.querySelector('.form-result').textContent = '';
+        review.hidden = false;
+        fields.message.focus();
+    }
+    search.addEventListener('submit', async event => {
+        event.preventDefault();
+        const question = search.elements.q.value.trim();
+        if (!question) return;
+        const button = search.querySelector('button');
+        button.disabled = true;
+        results.textContent = '…';
+        const ai = dialog.querySelector('[name="ai_consent"]')?.checked === true;
+        try {
+            let data;
+            if (ai) {
+                try { data = await lookup(dialog.dataset.chatEndpoint, question, true); }
+                catch { data = await lookup(dialog.dataset.endpoint, question, false); }
+            } else data = await lookup(dialog.dataset.endpoint, question, false);
+            results.replaceChildren(element('p', ai && data.mode !== 'anythingllm' ? dialog.dataset.fallback : data.message));
+            const options = [];
+            for (const item of data.results) {
+                const article = document.createElement('article');
+                const link = element('a', item.title + ' ↗');
+                link.href = item.url;
+                article.append(link, element('p', item.excerpt));
+                if (item.spec) {
+                    const label = element('label', ' ' + dialog.dataset.compare);
+                    const check = document.createElement('input');
+                    check.type = 'checkbox';
+                    check.checked = options.length === 0;
+                    label.prepend(check);
+                    article.append(label);
+                    options.push({check,item});
+                }
+                results.append(article);
+            }
+            const comparison = document.createElement('div');
+            comparison.className = 'selection-guide';
+            const draftButton = element('button', dialog.dataset.draftLabel + ' ↗');
+            draftButton.className = 'button';
+            draftButton.type = 'button';
+            draftButton.dataset.draft = '';
+            const selected = () => options.filter(option => option.check.checked).map(option => option.item);
+            function update() {
+                const picked = selected();
+                comparison.replaceChildren();
+                if (picked.length) comparison.append(element('strong', dialog.dataset.need));
+                for (const item of picked) {
+                    comparison.append(element('p', item.title + ' · ' + item.spec));
+                }
+            }
+            options.forEach(({check}) => check.addEventListener('change', update));
+            draftButton.addEventListener('click', () => prepare(question, selected()));
+            update();
+            results.append(comparison, draftButton);
+        } catch {
+            results.textContent = dialog.dataset.fallback;
+        } finally {
+            button.disabled = false;
+        }
     });
 })();
