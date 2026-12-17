@@ -89,6 +89,40 @@ add_action('admin_enqueue_scripts', function () {
 });
 add_filter('admin_body_class', fn($classes) => $classes.' xdj-admin');
 
+// Keep Polylang's column keys, permissions, hidden columns and translation links intact.
+add_action('current_screen', function ($screen) {
+    if (!in_array($screen->base, ['edit', 'edit-tags', 'upload'], true) || !function_exists('pll_languages_list')) return;
+    add_action('admin_enqueue_scripts', function () {
+        wp_enqueue_style('xdj-admin-lists', plugins_url('assets/admin-lists.css', dirname(__DIR__).'/xdj-business.php'),
+            ['xdj-admin'], filemtime(dirname(__DIR__).'/assets/admin-lists.css'));
+    });
+    add_filter('manage_'.$screen->id.'_columns', function ($columns) {
+        $short = ['zh-hans'=>'简中', 'zh-hant'=>'繁中'];
+        foreach (pll_languages_list(['fields'=>'']) as $language) {
+            $key = 'language_'.$language->slug;
+            if (!isset($columns[$key])) continue;
+            $code = $short[$language->slug] ?? strtoupper($language->slug);
+            // WordPress uses the plain text for mobile row labels and Screen Options.
+            $columns[$key] = '<span class="xdj-lang" aria-hidden="true" title="'.esc_attr($language->name)
+                .'" data-code="'.esc_attr($code).'"></span><span class="screen-reader-text">'.esc_html($language->name).'</span>';
+        }
+        return $columns;
+    }, 110);
+
+    if (get_user_locale() !== 'zh_CN') return;
+    add_filter('gettext_polylang', function ($translated, $source) {
+        return match ($source) {
+            'All translation statuses' => '全部翻译状态',
+            'Filter untranslated items' => '筛选缺少翻译的内容',
+            'Untranslated in %s' => '未翻译为 %s',
+            'Edit this item in %s' => '编辑当前内容（%s）',
+            'Edit the translation in %s' => '编辑%s翻译',
+            'Add a translation in %s' => '新增%s翻译',
+            default => $translated,
+        };
+    }, 10, 2);
+});
+
 function xdj_workbench_count($type, $status = 'publish', $language = '') {
     $query = new WP_Query(['post_type'=>$type, 'post_status'=>$status, 'lang'=>$language,
         'posts_per_page'=>1, 'fields'=>'ids', 'meta_query'=>[['key'=>'_xdj_alias_of','compare'=>'NOT EXISTS']]]);

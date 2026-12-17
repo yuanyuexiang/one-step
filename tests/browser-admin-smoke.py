@@ -25,6 +25,26 @@ def check_menu_navigation(page, target, width):
     assert frames and all(frame == [width, width, 4, True, 0] for frame in frames), (target, frames)
 
 
+def check_product_list(page):
+    assert page.goto(base + '/wp-admin/edit.php?post_type=product').status == 200
+    for width in (1470, 1024, 783, 390, 320):
+        page.set_viewport_size({'width': width, 'height': 844})
+        check_width(page)
+        if width > 782:
+            headers = page.locator('.wp-list-table thead th[id^="language_"]:visible')
+            sizes = headers.evaluate_all('''cells => cells.map(cell => [
+                cell.id, cell.offsetHeight, cell.clientWidth, cell.scrollWidth
+            ])''')
+            assert sizes and all(h <= 50 and w >= scroll for _, h, w, scroll in sizes), (width, sizes)
+            assert page.locator('.wp-list-table thead .xdj-lang[data-code$="中"]:visible').count() >= 1
+        else:
+            row = page.locator('#the-list tr').first
+            row.locator('.toggle-row').click()
+            expect(row.locator('td[class*="column-language_"]:visible').first).to_be_visible()
+            check_width(page)
+            row.locator('.toggle-row').click()
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     page = browser.new_page(viewport={'width': 1470, 'height': 840})
@@ -125,6 +145,7 @@ with sync_playwright() as playwright:
         page.keyboard.press('Escape')
         page.wait_for_selector('#adminmenuwrap', state='hidden')
         check_width(page)
+    check_product_list(page)
     assert not errors, errors
     browser.close()
-print('Local WordPress menu, metrics, chart and mobile checks passed.')
+print('Local WordPress menu, metrics, product list and mobile checks passed.')

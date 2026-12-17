@@ -1,0 +1,127 @@
+/* WordPress content lists. Keep the original controls, form and list-table events. */
+.xdj-admin.edit-php .wrap > .wp-heading-inline {
+    display:inline-block; margin:20px 14px 18px 0; padding:0; line-height:36px; vertical-align:middle;
+}
+.xdj-admin.edit-php .wrap > .page-title-action {
+    display:inline-flex; align-items:center; gap:6px; vertical-align:middle; top:0; margin:2px 0 0; padding:0 14px;
+    line-height:34px; border:0; border-radius:6px; background:var(--xdj-red); color:#fff; font-size:13px; font-weight:600;
+}
+.xdj-admin.edit-php .page-title-action::before { content:""; width:12px; height:12px; background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat; }
+.xdj-admin.edit-php .wrap > .page-title-action:hover { background:#861b17; }
+.xdj-admin.edit-php #wpbody-content .xdj-alerts { margin:0 0 14px; }
+.xdj-admin.edit-php #wpbody-content > .update-nag { margin-block:12px 0; }
+.xdj-admin.edit-php .wrap > .subtitle { display:inline-block; padding:0 0 0 12px; vertical-align:middle; overflow-wrap:anywhere; }
+
+/* Give filters a dedicated line so long language names can wrap as complete items. */
+.xdj-admin.edit-php .subsubsub {
+    float:none; display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; margin:0; padding:0;
+    border-bottom:1px solid var(--xdj-line); text-align:left;
+}
+.xdj-admin.edit-php .subsubsub li { display:block; margin:0; padding:0; font-size:0; line-height:1; }
+.xdj-admin.edit-php .subsubsub a {
+    display:inline-flex; align-items:baseline; gap:4px; padding:0 9px; line-height:38px; font-size:13px; font-weight:500;
+    color:#494840; border-bottom:2px solid transparent; text-decoration:none; white-space:nowrap;
+}
+.xdj-admin.edit-php .subsubsub .count { color:#75736a; font-size:12px; font-variant-numeric:tabular-nums; }
+.xdj-admin.edit-php .subsubsub a:hover { background:#eeeae2; color:var(--xdj-red); }
+.xdj-admin.edit-php .subsubsub a.current { color:var(--xdj-red); border-bottom-color:currentColor; font-weight:650; }
+.xdj-admin.edit-php .subsubsub a.current .count { color:inherit; }
+.xdj-admin.edit-php .subsubsub li:has(+ .zh-hans)::after { content:""; display:inline-block; vertical-align:middle; height:16px; margin-inline:8px; border-right:1px solid var(--xdj-line); }
+
+/* Bulk actions, filters, pagination and search can each wrap without splitting a control group. */
+.xdj-admin.edit-php #posts-filter { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; padding:16px 0; }
+.xdj-admin.edit-php #posts-filter .search-box { display:flex; gap:6px; margin:0 0 0 auto; position:static; min-width:0; }
+.xdj-admin.edit-php #posts-filter .search-box input { margin:0; }
+.xdj-admin.edit-php #post-search-input { min-width:0; width:clamp(158px,14vw,238px); background:#fff; }
+.xdj-admin.edit-php #posts-filter .tablenav { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; height:auto; padding:0; margin:0; }
+.xdj-admin.edit-php .tablenav.bottom { width:100%; }
+.xdj-admin.edit-php .tablenav br.clear { display:none; }
+.xdj-admin.edit-php #posts-filter .actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:0; }
+.xdj-admin.edit-php #posts-filter .actions > :is(select,input) { margin:0; }
+.xdj-admin.edit-php #posts-filter :is(.actions,.search-box) :is(select,input:not([type=hidden])) {
+    border:1px solid #c9c5bc; box-shadow:none; border-radius:5px; min-height:34px; color:var(--xdj-ink);
+}
+.xdj-admin.edit-php #posts-filter :is(.actions,.search-box) .button:hover { border-color:var(--xdj-red); color:var(--xdj-red); }
+.xdj-admin.edit-php #posts-filter :is(.actions,.search-box) :is(input,select):focus-visible { outline:2px solid var(--xdj-red); outline-offset:1px; }
+.xdj-admin.edit-php #posts-filter .tablenav-pages { margin:0 0 0 auto; color:var(--xdj-muted); }
+.xdj-admin.edit-php #posts-filter .displaying-num { margin-inline:0 6px; }
+.xdj-admin.edit-php .wp-list-table { flex:1 0 100%; }
+.xdj-admin.edit-php .wp-list-table .row-actions .button-link { color:#8b2921; }
+
+/* Use the same compact header in the table footer. Keep native screen-reader and mobile names. */
+.xdj-admin .wp-list-table .xdj-lang { display:inline-block; min-width:28px; font-size:12px; line-height:30px; font-weight:600; white-space:nowrap; cursor:help; }
+.xdj-admin .wp-list-table .xdj-lang::before { content:attr(data-code); }
+.xdj-admin .wp-list-table :is(.pll_icon_edit,.pll_icon_add,.pll_column_flag) {
+    display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; vertical-align:middle;
+    text-decoration:none; border-radius:5px;
+}
+.xdj-admin .wp-list-table a.pll_icon_edit { color:#68695f; font-size:18px; }
+.xdj-admin .wp-list-table a.pll_icon_add { color:var(--xdj-red); font-size:18px; }
+.xdj-admin .wp-list-table a:is(.pll_icon_edit,.pll_icon_add,.pll_column_flag):is(:hover,:focus-visible) { background:#f5e5e0; color:var(--xdj-red); }
+.xdj-admin .wp-list-table .pll_column_flag { background:#f0eee7; color:#4a4e41; font-size:12px; font-weight:600; }
+.xdj-admin .wp-list-table :is(.language_zh-hans,.language_zh-hant) .pll_column_flag abbr { font-size:0; }
+.xdj-admin .wp-list-table .language_zh-hans .pll_column_flag abbr::before { content:"简中"; font-size:12px; }
+.xdj-admin .wp-list-table .language_zh-hant .pll_column_flag abbr::before { content:"繁中"; font-size:12px; }
+
+@media(min-width:783px) {
+    .xdj-admin.edit-php #posts-filter .tablenav.top { display:contents; }
+    .xdj-admin.edit-php .tablenav.top > * { order:-1; }
+    .xdj-admin.edit-php #posts-filter .tablenav.top .tablenav-pages { flex:1 0 auto; text-align:right; }
+    .xdj-admin .wp-list-table :is(th,td)[class*="column-language_"] {
+        box-sizing:border-box; width:clamp(34px,3.25vw,52px); padding-inline:1px; text-align:center; white-space:nowrap; vertical-align:middle;
+    }
+    .xdj-admin:is(.edit-php,.edit-tags-php) .wp-list-table :is(thead,tfoot) :is(th,td) {
+        height:44px; padding-block:0; vertical-align:middle; background:#efede7; color:#48473f; font-weight:600;
+    }
+    .xdj-admin.edit-php .wp-list-table :is(thead,tfoot) th { box-sizing:border-box; }
+    .xdj-admin.edit-php .wp-list-table :is(thead,tfoot) tr > :first-child { padding-left:12px; }
+    .xdj-admin.edit-php .wp-list-table thead tr > :first-child { border-top-left-radius:6px; }
+    .xdj-admin.edit-php .wp-list-table thead tr > :last-child { border-top-right-radius:6px; }
+    .xdj-admin.edit-php .wp-list-table :is(thead,tfoot) th > a { color:#48473f; }
+    .xdj-admin.edit-php .wp-list-table :is(thead,tfoot) th > a:hover { color:var(--xdj-red); }
+    .xdj-admin.edit-php .wp-list-table tbody tr:not(.inline-edit-row) > :is(th,td) { padding-block:10px; vertical-align:middle; }
+    .xdj-admin.edit-php .wp-list-table .check-column input { margin:0; vertical-align:middle; }
+    .xdj-admin.edit-php .wp-list-table tbody .check-column { padding-left:12px; }
+    .xdj-admin.edit-php .wp-list-table .column-date { width:clamp(146px,12vw,174px); font-size:12px; }
+    .xdj-admin.edit-php .wp-list-table :is(.column-author,.column-tags,.column-categories) { width:8.5%; padding-inline:6px; }
+    .xdj-admin.edit-php .wp-list-table .column-comments { width:58px; }
+    .xdj-admin.edit-php .wp-list-table tbody tr:hover > :is(td,th) { background:#f7f4ec; }
+    .xdj-admin.edit-php .wp-list-table .row-title { color:#302e28; }
+    .xdj-admin.edit-php .wp-list-table .row-title:hover { color:var(--xdj-red); }
+    .xdj-admin.edit-php .wp-list-table .row-actions { color:#ccc6bc; }
+    .xdj-admin.edit-php .wp-list-table .column-title > strong { display:inline; margin-right:12px; }
+    .xdj-admin.edit-php .wp-list-table .column-title > .row-actions { display:inline-block; float:right; padding:0; }
+    .xdj-admin.post-type-post.edit-php .wp-list-table:has(.xdj-lang) { min-width:940px; }
+    .xdj-admin.post-type-post .wp-list-table :is(th,td)[class*="column-language_"] { width:clamp(34px,2.75vw,46px); }
+
+    /* Contain wide lists and their absolutely positioned screen-reader labels. */
+    .xdj-admin:is(.post-type-post.edit-php,.edit-tags-php) #posts-filter:has(.xdj-lang) { position:relative; overflow-x:auto; }
+    .xdj-admin.edit-tags-php #col-container:has(.xdj-lang) { --xdj-form:clamp(238px,25%,340px); }
+    .xdj-admin.edit-tags-php #col-container:has(.xdj-lang) #col-left { width:var(--xdj-form); }
+    .xdj-admin.edit-tags-php #col-container:has(.xdj-lang) #col-right { width:calc(100% - var(--xdj-form)); }
+    .xdj-admin.edit-tags-php .wp-list-table:has(.xdj-lang) { min-width:790px; }
+    .xdj-admin.edit-tags-php .wp-list-table:has(.xdj-lang) th { box-sizing:border-box; }
+    .xdj-admin.edit-tags-php .wp-list-table:has(.xdj-lang) .column-slug { width:17%; }
+    .xdj-admin.edit-tags-php .wp-list-table :is(th,td)[class*="column-language_"] { width:clamp(34px,2.5vw,42px); }
+}
+@media(max-width:782px) {
+    .xdj-admin.edit-php #wpcontent { padding-left:14px; }
+    .xdj-admin.edit-php .wrap { margin:0 14px 0 0; }
+    .xdj-admin.edit-php .wrap > .wp-heading-inline { font-size:23px; margin:14px 10px 14px 0; }
+    .xdj-admin.edit-php .subsubsub { gap:0 3px; }
+    .xdj-admin.edit-php .subsubsub a { line-height:34px; padding-inline:6px; }
+    .xdj-admin.edit-php .subsubsub li:has(+ .zh-hans)::after { display:none; }
+    .xdj-admin.edit-php #posts-filter .search-box { width:100%; margin:0; }
+    .xdj-admin.edit-php #post-search-input { flex:1; }
+    .xdj-admin.edit-php #posts-filter .tablenav.top { width:100%; }
+    .xdj-admin.edit-php #posts-filter .tablenav.top .bulkactions { display:none; }
+    .xdj-admin.edit-php #posts-filter .tablenav-pages { width:100%; }
+    .xdj-admin.edit-php #posts-filter .tablenav-pages.one-page { display:none; }
+    .xdj-admin.edit-php #posts-filter .actions select { min-width:0; flex:1; font-size:14px; }
+    .xdj-admin.edit-php #posts-filter .actions #filter-by-date { flex:0 1 32%; }
+    .xdj-admin.edit-php #posts-filter :is(.actions,.search-box) :is(input:not([type=hidden]),select) { min-height:40px; }
+    .xdj-admin.edit-php #posts-filter .actions { width:100%; }
+    .xdj-admin.edit-php .wp-list-table :is(thead,tfoot) :is(td,th) { padding-block:6px; }
+    .xdj-admin.edit-php .wp-list-table .column-title > strong { margin:0; }
+    .xdj-admin .wp-list-table td[class*="column-language_"] { width:100%; box-sizing:border-box; }
+}
