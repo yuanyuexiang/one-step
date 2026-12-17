@@ -41,6 +41,14 @@ add_action('login_header', function () {
     <?php
 });
 
+// Only soften a standalone logout confirmation, never an error or session warning.
+add_filter('wp_login_errors', function ($errors) {
+    if ($errors->get_error_codes() === ['loggedout']) {
+        add_filter('login_body_class', static fn($classes) => array_merge($classes, ['xdj-logged-out']));
+    }
+    return $errors;
+}, 99);
+
 add_filter('login_message', function ($message) {
     if (!empty($GLOBALS['interim_login'])) return $message;
     [, $welcome, $site, $verify] = xdj_login_copy();

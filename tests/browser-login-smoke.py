@@ -23,8 +23,18 @@ def check_layout(page, width):
     form = page.locator('#login').bounding_box()
     brand = page.locator('.xdj-login-brand').bounding_box()
     if width > 800:
-        assert abs(brand['width'] - width * .45) < 1
-        assert form['x'] > brand['width'] and form['width'] <= 380
+        if width >= 1280:
+            assert abs(brand['width'] - width * .60) < 1
+        elif width <= 1024:
+            assert abs(brand['width'] - width * .55) < 1
+        else:
+            assert .55 < brand['width'] / width < .60
+        left = form['x'] - brand['width']
+        right = width - form['x'] - form['width']
+        assert left >= 23 and abs(left - right) < 1
+        assert form['width'] <= 380
+        if width >= 1024:
+            assert abs(form['width'] - 380) < 1
     else:
         assert form['y'] >= brand['height'] and not page.is_visible('.xdj-login-art')
     if page.is_visible('#language-switcher'):
@@ -55,7 +65,7 @@ with sync_playwright() as playwright:
             page.click('.wp-hide-pw')
             assert page.get_attribute('#user_pass', 'type') == 'password'
             assert page.is_visible('.forgetmenot .wp-login-lost-password')
-        for width in (1440, 1024, 801, 768, 390, 320):
+        for width in (1920, 1470, 1280, 1152, 1024, 801, 800, 390, 320):
             check_layout(page, width)
         if page.is_visible('#language-switcher-locales'):
             for locale in ('en_US', 'zh_CN'):
@@ -71,12 +81,20 @@ with sync_playwright() as playwright:
                 check_layout(page, 320)
         page.click('.wp-login-lost-password')
         page.wait_for_selector('#lostpasswordform')
+        check_layout(page, 1280)
         check_layout(page, 390)
         page.goto(login + '?action=lostpassword&error=invalidkey')
         assert page.is_visible('#login_error')
+        assert not page.locator('body.xdj-logged-out').count()
         check_layout(page, 320)
+        page.goto(login + '?loggedout=true')
+        assert page.is_visible('.xdj-logged-out #login-message')
+        assert page.locator('#login-message').evaluate("el => getComputedStyle(el).borderLeftWidth") == '0px'
+        check_layout(page, 1470)
+        check_layout(page, 390)
         page.goto(login + '?interim-login=1')
         assert page.is_visible('#loginform') and not page.is_visible('.xdj-login-brand')
+        assert page.is_visible('#login-message') and not page.locator('body.xdj-logged-out').count()
         assert not page.is_visible('.wp-login-lost-password')
         width_check(page)
         page.close()
