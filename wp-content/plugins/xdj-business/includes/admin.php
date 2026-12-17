@@ -78,12 +78,6 @@ add_action('admin_enqueue_scripts', function () {
         filemtime(dirname(__DIR__).'/assets/admin.js'), true);
 });
 add_filter('admin_body_class', fn($classes) => $classes.' xdj-admin');
-add_action('login_enqueue_scripts', function () {
-    wp_enqueue_style('xdj-login', plugins_url('assets/admin.css', dirname(__DIR__).'/xdj-business.php'), [],
-        filemtime(dirname(__DIR__).'/assets/admin.css'));
-});
-add_filter('login_headerurl', fn() => home_url('/'));
-add_filter('login_headertext', fn() => '小当家 · One Step Group');
 
 function xdj_workbench_count($type, $status = 'publish', $language = '') {
     $query = new WP_Query(['post_type'=>$type, 'post_status'=>$status, 'lang'=>$language,

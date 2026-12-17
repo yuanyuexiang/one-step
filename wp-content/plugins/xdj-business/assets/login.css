@@ -1,0 +1,265 @@
+/* Keep core's login fields, status messages and provider-specific controls in the document. */
+body.login {
+    --xdj-red:#a9231d;
+    --xdj-line:#d5d0c6;
+    --xdj-ink:#242621;
+    --xdj-muted:#67665e;
+    --wp-admin-theme-color:var(--xdj-red);
+    --wp-admin-theme-color-darker-10:#92211c;
+    --wp-admin-theme-color-darker-20:#761a15;
+    min-height:100vh;
+    min-height:100svh;
+    height:auto;
+    background:#f6f4ef;
+    color:var(--xdj-ink);
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+}
+body.login:not(.interim-login) {
+    display:grid;
+    grid-template-columns:45% 55%;
+}
+.xdj-login-brand {
+    position:sticky;
+    top:0;
+    display:flex;
+    flex-direction:column;
+    grid-area:1 / 1;
+    align-self:start;
+    height:100vh;
+    height:100svh;
+    box-sizing:border-box;
+    padding:clamp(24px,6vh,80px) 0 clamp(24px,5vh,64px);
+    background:radial-gradient(ellipse at 60% 60%, #34362c, transparent 65%), #242621;
+    color:#faf7ef;
+    overflow:hidden;
+    --inset:12%;
+}
+.xdj-login-brand > :not(.xdj-login-art) { margin-inline:var(--inset); }
+.xdj-login-logo { display:flex; align-items:center; width:fit-content; text-decoration:none; }
+.xdj-login-logo img { width:clamp(76px,6.6vw,110px); height:auto; }
+.xdj-login-logo span { display:none; }
+.xdj-login-intro { margin-top:clamp(32px,10vh,136px); }
+.xdj-login-intro p {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    color:#e2c698;
+    font-size:clamp(12px,1vw,16px);
+    letter-spacing:.21em;
+    text-transform:uppercase;
+    font-weight:600;
+}
+.xdj-login-intro p::before { content:""; width:34px; height:2px; background:#d2955d; }
+.xdj-login-intro strong {
+    display:block;
+    margin-top:14px;
+    line-height:1.32;
+    font-size:clamp(29px,3vw,56px);
+    font-weight:600;
+    letter-spacing:.035em;
+    overflow-wrap:anywhere;
+}
+.xdj-login-art {
+    flex:1;
+    margin:3vh 4% 4vh;
+    background:url('login-counter.svg') center / contain no-repeat;
+    opacity:.79;
+}
+.xdj-login-brand small { font-size:12px; color:#b8b9ad; letter-spacing:.035em; }
+.login #login {
+    grid-area:1 / 2;
+    width:min(380px,calc(100% - 80px));
+    align-self:center;
+    min-width:0;
+    margin:88px auto 62px;
+    padding:0;
+    overflow-wrap:anywhere;
+}
+.login #login .wp-login-logo { display:none; }
+.xdj-login-title { margin-bottom:32px; }
+.xdj-login-title h2 { font-size:32px; font-weight:650; line-height:1.32; letter-spacing:.02em; }
+.xdj-login-title p { color:var(--xdj-muted); font-size:15px; margin-top:9px; }
+.xdj-login-title h2 span + span,
+#login:has(form[name="validate_2fa_form"]) .xdj-login-title h2 span:first-child { display:none; }
+#login:has(form[name="validate_2fa_form"]) .xdj-login-title h2 span + span { display:inline; }
+.login #login form {
+    background:none;
+    box-shadow:none;
+    border:0;
+    overflow:visible;
+    padding:0;
+    margin:0;
+}
+.login #login label { display:inline-block; margin-bottom:8px; font-weight:500; color:var(--xdj-ink); }
+.login #login form .input {
+    box-sizing:border-box;
+    color:var(--xdj-ink);
+    font-family:inherit;
+    font-size:16px;
+    border:1px solid var(--xdj-line);
+    border-radius:7px;
+    min-height:46px;
+    background-color:#fff;
+    padding:10px 14px;
+    margin:0 0 22px;
+    width:100%;
+    box-shadow:0 1px 2px #28251f06;
+}
+.login #login #user_login.input,.login #login #user_pass {
+    padding-left:43px;
+    background-position:14px center;
+    background-repeat:no-repeat;
+    background-size:18px;
+}
+.login #login #user_login.input {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23747269' stroke-width='1.65' stroke-linecap='round'%3E%3Ccircle cx='12' cy='7.5' r='4'/%3E%3Cpath d='M4 21a8 7 0 0 1 16 0'/%3E%3C/svg%3E");
+}
+.login #login #user_pass {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23747269' stroke-width='1.65' stroke-linecap='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2'/%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3m-5 5v2'/%3E%3C/svg%3E");
+    margin-bottom:12px;
+}
+.login #login form input.password-input { padding-right:48px; }
+.login #login .button.wp-hide-pw { color:var(--xdj-muted); width:46px; height:46px; }
+.login #login .button.wp-hide-pw:hover { color:var(--xdj-red); }
+.login #login form .input:focus { border-color:var(--xdj-red); box-shadow:0 0 0 3px #a9231d18; outline:2px solid transparent; }
+.login #login .forgetmenot { gap:6px; float:none; min-height:32px; flex-wrap:wrap; margin-bottom:20px; }
+.login #login .forgetmenot label { margin:0; font-size:14px; font-weight:400; }
+.login #rememberme { border-color:#a4a297; width:17px; height:17px; min-width:17px; margin:0 2px 0 0; box-shadow:none; }
+.login #rememberme:checked { background:var(--xdj-red); border-color:var(--xdj-red); }
+.login #rememberme:checked::before { content:""; border:solid white; border-width:0 2px 2px 0; width:4px; height:8px; transform:rotate(45deg); margin:1px 0 0 5px; }
+.login #rememberme:focus-visible { outline:2px solid var(--xdj-red); outline-offset:2px; }
+.login #login .wp-login-lost-password { margin-left:auto; }
+.login #login a { color:var(--xdj-red); text-decoration:none; }
+.login #login a:hover,.login #login .notice a { text-decoration:underline; }
+.login #login .button-primary {
+    width:100%;
+    min-height:48px;
+    margin:0;
+    float:none;
+    background:var(--xdj-red);
+    border:1px solid var(--xdj-red);
+    border-radius:7px;
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    padding:6px 15px;
+    line-height:1.5;
+    text-shadow:none;
+    box-shadow:0 2px 4px #5f151011;
+    cursor:pointer;
+}
+.login #login .button-primary:hover { background:#8c1c17; border-color:#8c1c17; }
+.login #login .button-primary:focus-visible { outline:2px solid var(--xdj-red); outline-offset:3px; }
+.login #login #backtoblog,.login #login #nav { text-align:center; padding:0; font-size:14px; margin:22px 0 0; }
+.login #login #backtoblog { padding-top:24px; border-top:1px solid #e3ded4; margin-top:30px; }
+.login #login #backtoblog a { color:var(--xdj-muted); }
+.login #backtoblog span { padding-right:4px; font-size:16px; }
+.login #login .privacy-policy-page-link { margin:15px 0 0; }
+.login #login .admin-email__actions .button-primary { width:auto; }
+.login #login #pass1 { margin-bottom:5px; }
+.login #login #pass-strength-result { border-radius:5px; box-sizing:border-box; }
+.login #login .indicator-hint,.login #login .two-factor-prompt { color:var(--xdj-muted); font-size:14px; line-height:1.65; }
+.login #login .wp-generate-pw,.login #login .two-factor-email-resend .button { width:100%; min-height:42px; background:#fff; color:var(--xdj-red); border-color:var(--xdj-line); border-radius:7px; margin-bottom:12px; }
+.login #login .two-factor-email-resend { margin-top:12px; }
+.login #login .input.authcode { text-align:center; font-size:22px; letter-spacing:.24em; font-variant-numeric:tabular-nums; }
+.login #login .backup-methods-wrap { padding:0; margin-top:20px; }
+.login #login .backup-methods-wrap ul { margin-top:6px; }
+.login #login :is(.notice,.message,#login_error) {
+    padding:12px 15px;
+    margin:0 0 22px;
+    border:1px solid #ecdfc5;
+    border-left:3px solid #db9f48;
+    background:#fffbf2;
+    border-radius:6px;
+    font-size:14px;
+    line-height:1.65;
+}
+.login #login :is(#login_error,.notice-error) { border-color:#eacfc8; border-left-color:var(--xdj-red); background:#fff5f1; }
+.login #login .notice p { margin:0; line-height:1.65; font-size:14px; }
+.login #login .success { border-left-color:#517b52; background:#f7fcf5; }
+
+/* Preserve native locale selection and its submit button when JavaScript is unavailable. */
+.login .language-switcher { position:absolute; top:30px; right:clamp(28px,4vw,84px); margin:0; padding:0; }
+.login #language-switcher { display:flex; align-items:center; position:relative; gap:6px; margin:0; }
+.login #language-switcher label {
+    position:absolute;
+    left:7px;
+    margin:0;
+    font-size:0;
+    pointer-events:none;
+    color:#57584f;
+}
+.login #language-switcher label .dashicons { margin:0; font-size:18px; }
+.login #language-switcher select {
+    padding:0 26px 0 33px;
+    line-height:36px;
+    min-height:38px;
+    field-sizing:content;
+    max-width:220px;
+    border:1px solid transparent;
+    border-radius:6px;
+    background-color:transparent;
+    background-position:right 6px center;
+    color:#4a4b42;
+    box-shadow:none;
+    font-size:14px;
+    margin:0;
+}
+.login #language-switcher select:is(:hover,:focus) { background-color:#fff; border-color:var(--xdj-line); }
+.login #language-switcher option { background:white; color:var(--xdj-ink); }
+.login #language-switcher input.button { color:var(--xdj-red); background:white; border-color:var(--xdj-line); margin:0; }
+.login #language-switcher.xdj-switch-on-change input.button { display:none; }
+.login.interim-login { background:transparent; min-height:0; }
+.login.interim-login #login { margin:12px auto; width:min(340px,calc(100% - 32px)); }
+@media(max-height:620px) {
+    .xdj-login-intro { margin-top:24px; }
+    .xdj-login-brand { padding-block:24px; }
+    .xdj-login-art { margin-block:12px; }
+    .login #login { margin-block:70px 32px; }
+    .login .language-switcher { top:14px; }
+}
+@media(max-width:800px) {
+    body.login:not(.interim-login) { display:block; }
+    .xdj-login-brand {
+        position:static;
+        height:80px;
+        padding:0 6%;
+        justify-content:center;
+        background:#242621;
+        --inset:0;
+    }
+    .xdj-login-logo img { width:62px; }
+    .xdj-login-logo span { display:inline; margin-left:12px; color:#faf7ef; font-size:15px; font-weight:600; }
+    .xdj-login-intro,.xdj-login-art,.xdj-login-brand small { display:none; }
+    .login #login { width:min(380px,88%); margin:0 auto; padding:clamp(36px,8vh,90px) 0 32px; }
+    .xdj-login-title { margin-bottom:28px; }
+    .xdj-login-title h2 { font-size:28px; }
+    .login .language-switcher { top:21px; right:calc(6% - 6px); }
+    .login #language-switcher label { color:#dfdfd6; }
+    .login #language-switcher select { color:#fff; max-width:135px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23e4e2da' stroke-width='1.6'/%3E%3C/svg%3E"); }
+    .login #language-switcher select:is(:focus,:hover) { background-color:#ffffff12; }
+    .login.interim-login #login { padding:8px 0 12px; }
+}
+@media(max-width:420px) {
+    .xdj-login-logo span { display:none; }
+    .login #login .forgetmenot { font-size:13px; }
+}
+/* A manual locale submit button needs a second row on narrow screens. */
+@media(max-width:510px) {
+    .login:has(#language-switcher:not(.xdj-switch-on-change)) .xdj-login-logo span { display:none; }
+    .login #language-switcher:not(.xdj-switch-on-change) select { max-width:min(220px,calc(100vw - 112px)); }
+}
+@media(max-width:425px) {
+    .login:has(#language-switcher:not(.xdj-switch-on-change)) .xdj-login-brand {
+        height:122px;
+        align-items:center;
+        justify-content:flex-start;
+        padding-top:14px;
+    }
+    .login .language-switcher:has(#language-switcher:not(.xdj-switch-on-change)) {
+        inset:66px 0 auto;
+        width:fit-content;
+        margin:auto;
+    }
+}
