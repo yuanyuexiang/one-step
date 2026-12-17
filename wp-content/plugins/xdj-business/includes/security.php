@@ -125,9 +125,7 @@ function xdj_alert($kind) {
 }
 add_action('admin_notices', function () {
     if (!current_user_can('manage_options')) return;
-    if (!class_exists('Two_Factor_Core') || !Two_Factor_Core::is_user_using_two_factor(wp_get_current_user())) {
-        echo '<div class="notice notice-warning"><p>当前账号尚未启用双因素认证。<a href="'.esc_url(admin_url('profile.php')).'">在个人资料绑定验证器并保存恢复码</a></p></div>';
-    }
+    $needs_setup = !class_exists('Two_Factor_Core') || !Two_Factor_Core::is_user_using_two_factor(wp_get_current_user());
     $labels = ['lock'=>'登录失败达到限制','role'=>'账号角色变更','password'=>'账号密码变更','publish'=>'有新文章发布'];
     $alerts = get_option('xdj_admin_alerts', []);
     $seen = (int)get_user_meta(get_current_user_id(), 'xdj_alert_seen', true);
@@ -135,11 +133,27 @@ add_action('admin_notices', function () {
     foreach ($alerts as $key => $alert) {
         if ($alert['at'] > $seen && isset($labels[$key])) $lines[] = $labels[$key].' · '.gmdate('m-d H:i:s', $alert['at']).' UTC';
     }
-    if (!$lines) return;
-    echo '<div class="notice notice-warning"><form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><p>请核查近期操作　'.esc_html(implode(' / ', $lines)).' ';
-    $at = max(array_column($alerts, 'at'));
-    wp_nonce_field('xdj_seen_'.$at);
-    echo '<input type="hidden" name="action" value="xdj_seen"><button class="button" name="at" value="'.(int)$at.'">标为已读</button></p></form></div>';
+    if (!$needs_setup && !$lines) return;
+    ?>
+    <div class="notice notice-warning xdj-alerts">
+        <?php if ($needs_setup): ?>
+            <div class="xdj-alert">
+                <?php echo xdj_admin_icon('shield'); ?>
+                <span>当前账号尚未启用双因素认证。请绑定验证器并保存恢复码。</span>
+                <a href="<?php echo esc_url(admin_url('profile.php')); ?>">绑定验证器 ↗</a>
+            </div>
+        <?php endif; ?>
+        <?php if ($lines): $at = max(array_column($alerts, 'at')); ?>
+            <form class="xdj-alert" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                <?php echo xdj_admin_icon('warning'); ?>
+                <span>请核查近期操作　<?php echo esc_html(implode(' / ', $lines)); ?></span>
+                <?php wp_nonce_field('xdj_seen_'.$at); ?>
+                <input type="hidden" name="action" value="xdj_seen">
+                <button type="submit" name="at" value="<?php echo (int)$at; ?>">标为已读</button>
+            </form>
+        <?php endif; ?>
+    </div>
+    <?php
 });
 add_action('admin_post_xdj_seen', function () {
     if (!current_user_can('manage_options')) wp_die('Access denied', '', 403);

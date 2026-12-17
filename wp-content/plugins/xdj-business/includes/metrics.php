@@ -81,7 +81,7 @@ function xdj_metrics_receive($request) {
 }
 
 add_action('admin_menu', function () {
-    add_submenu_page('xdj-inquiries','获客与性能','获客与性能','manage_options','xdj-metrics','xdj_metrics_dashboard');
+    add_menu_page('获客与性能', '获客与性能', 'manage_options', 'xdj-metrics', 'xdj_metrics_dashboard', 'dashicons-chart-bar', 27);
 });
 
 function xdj_report_table($title, $fields, $rows) {
@@ -101,26 +101,131 @@ function xdj_report_table($title, $fields, $rows) {
     echo '</tbody></table></section>';
 }
 
+// A fixed UTC calendar keeps missing days in place. The detail table retains daily precision.
+function xdj_view_series($daily, $days, $today) {
+    $views = array_column($daily, 1, 0);
+    $step = $days > 7 ? intdiv($days, 6) : 1;
+    $first = strtotime($today.' UTC') - ($days - 1) * DAY_IN_SECONDS;
+    $series = [];
+    for ($i = 0; $i < $days; $i += $step) {
+        $start = $first + $i * DAY_IN_SECONDS;
+        $label = gmdate('m/d', $start);
+        if ($step > 1) $label .= '–'.gmdate('m/d', $start + ($step - 1) * DAY_IN_SECONDS);
+        $total = 0;
+        for ($j = 0; $j < $step; $j++) {
+            $total += (int)($views[gmdate('Y-m-d', $start + $j * DAY_IN_SECONDS)] ?? 0);
+        }
+        $series[$label] = $total;
+    }
+    return $series;
+}
+
+function xdj_views_chart($series, $days) {
+    $peak = max($series);
+    $unit = 10 ** max(0, floor(log10(max(1, $peak / 4))));
+    $tick = (int)(ceil($peak / (4 * $unit)) * $unit);
+    ?>
+    <section class="xdj-panel xdj-trend">
+        <div class="xdj-panel-heading">
+            <h2><?php echo $days > 7 ? '每 '.(int)($days / 6).' 天浏览量' : '每日浏览趋势'; ?></h2>
+            <?php if ($peak): ?>
+                <div class="xdj-views-switch hide-if-no-js" role="group" aria-label="浏览量展示方式">
+                    <button type="button" aria-label="柱状图" title="柱状图" aria-pressed="true" aria-controls="xdj-bars"><?php echo xdj_admin_icon('chart'); ?></button>
+                    <button type="button" aria-label="表格" title="表格" aria-pressed="false" aria-controls="xdj-view-table"><?php echo xdj_admin_icon('table'); ?></button>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php if ($peak): ?>
+            <div id="xdj-bars">
+                <div class="xdj-axis" aria-hidden="true">
+                    <?php for ($i = 4; $i >= 0; $i--): ?>
+                        <span><?php echo esc_html(number_format_i18n($tick * $i)); ?></span>
+                    <?php endfor; ?>
+                </div>
+                <ul class="xdj-bars">
+                    <?php foreach ($series as $label=>$count): ?>
+                        <li style="--xdj-height:<?php echo esc_attr(round(25 * $count / $tick, 3)); ?>%">
+                            <span><?php echo esc_html($label); ?></span>
+                            <strong><?php echo esc_html(number_format_i18n($count)); ?></strong>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+            <table id="xdj-view-table" class="widefat striped" hidden>
+                <thead><tr><th>日期（UTC）</th><th>浏览量</th></tr></thead>
+                <tbody>
+                <?php foreach ($series as $label=>$count): ?>
+                    <tr><td><?php echo esc_html($label); ?></td><td><?php echo esc_html(number_format_i18n($count)); ?></td></tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php else: ?>
+            <p class="xdj-empty">本期暂无浏览记录</p>
+        <?php endif; ?>
+    </section>
+    <?php
+}
+
 function xdj_metrics_dashboard() {
     if (!current_user_can('manage_options')) return;
     global $wpdb;
     $days = (int)($_GET['days'] ?? 7);
     if (!in_array($days, [1,7,30,90], true)) $days = 7;
-    $from = $wpdb->prepare('UTC_DATE() - INTERVAL %d DAY', $days - 1);
+    $today = gmdate('Y-m-d');
+    $from = $wpdb->prepare('DATE(%s) - INTERVAL %d DAY', $today, $days - 1);
     $stats = $wpdb->prefix.'xdj_daily';
     $leads = xdj_inquiry_table();
-    echo '<div class="wrap"><h1>获客与性能</h1><p>按 UTC 日汇总，保留 90 天。浏览器数只统计自愿开启的浏览器，每日去重。匿名事件可能受拦截、刷新或自动访问影响。</p>';
-    foreach ([1,7,30,90] as $n) echo '<a class="button '.($days === $n ? 'button-primary' : '').'" href="'.esc_url(add_query_arg('days',$n)).'">近 '.$n.' 天</a> ';
     $summary = $wpdb->get_results("SELECT metric, SUM(samples) n, SUM(good) ok FROM $stats WHERE day >= $from GROUP BY metric", OBJECT_K);
-    echo '<div class="xdj-metrics">';
-    foreach (XDJ_EVENTS as $event=>$label) {
-        if (in_array($event, ['visitor','lcp','cls','inp'], true)) continue;
-        echo '<div class="xdj-panel"><span>'.esc_html($label).'</span><h2>'.(int)($summary[$event]->n ?? 0).'</h2></div>';
-    }
-    echo '</div><p>开始填写和提交成功为浏览器事件，原生表单与成交以数据库统计为准。询盘统计排除 .invalid 测试邮箱。市场浏览表示页面兴趣，国家来自询盘填写。</p>';
-    xdj_report_table('每日访问与表单', ['日期','浏览','自愿计数浏览器','开始','成功'],
-        $wpdb->get_results("SELECT day,SUM(IF(metric='view',samples,0)),SUM(IF(metric='visitor',samples,0)),
-            SUM(IF(metric='start',samples,0)),SUM(IF(metric='saved',samples,0)) FROM $stats WHERE day >= $from GROUP BY day ORDER BY day DESC", ARRAY_N));
+    $daily = $wpdb->get_results("SELECT day,SUM(IF(metric='view',samples,0)),SUM(IF(metric='visitor',samples,0)),
+        SUM(IF(metric='start',samples,0)),SUM(IF(metric='saved',samples,0)) FROM $stats WHERE day >= $from GROUP BY day ORDER BY day DESC", ARRAY_N);
+    $series = xdj_view_series($daily, $days, $today);
+    $count = static fn($key) => (int)($summary[$key]->n ?? 0);
+    $cards = [
+        ['页面浏览', 'eye', array_sum($series)],
+        ['联系互动', 'phone', $count('phone') + $count('email') + $count('wechat')],
+        ['开始填写', 'pen', $count('start')],
+        ['提交成功', 'sent', $count('saved')],
+    ];
+    ?>
+    <div class="wrap xdj-report">
+        <div class="xdj-report-header">
+            <h1>获客与性能</h1>
+            <details class="xdj-report-help">
+                <summary><?php echo xdj_admin_icon('info'); ?>统计说明</summary>
+                <div>
+                    <p>按 UTC 日汇总，保留 90 天。趋势图中没有浏览记录的日期按 0 次展示。浏览器数只统计自愿开启的浏览器，每日去重。匿名事件可能受拦截、刷新或自动访问影响。</p>
+                    <p>联系互动为电话点击、邮件点击和微信展开的次数之和。开始填写和提交成功为浏览器事件，原生表单与成交以数据库统计为准。</p>
+                    <p>询盘统计排除 .invalid 测试邮箱。市场浏览表示页面兴趣，国家来自询盘填写。</p>
+                </div>
+            </details>
+            <nav aria-label="统计周期" class="xdj-period">
+                <?php foreach ([1,7,30,90] as $n): ?>
+                    <a href="<?php echo esc_url(add_query_arg('days', $n)); ?>"<?php if ($days === $n) echo ' aria-current="page"'; ?>>近 <?php echo $n; ?> 天</a>
+                <?php endforeach; ?>
+            </nav>
+        </div>
+        <hr class="wp-header-end">
+        <div class="xdj-summary">
+            <?php foreach ($cards as [$label,$icon,$value]): ?>
+                <div class="xdj-panel">
+                    <span><?php echo esc_html($label).xdj_admin_icon($icon); ?></span>
+                    <strong><?php echo esc_html(number_format_i18n($value)); ?></strong>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <div class="xdj-insights">
+            <?php xdj_views_chart($series, $days); ?>
+            <section class="xdj-panel">
+                <div class="xdj-panel-heading"><h2>互动明细</h2><span>次数</span></div>
+                <ul class="xdj-interactions">
+                    <?php foreach (['phone'=>'phone','email'=>'mail','wechat'=>'speech','assistant'=>'search','draft'=>'note'] as $event=>$icon): ?>
+                        <li><?php echo xdj_admin_icon($icon).esc_html(XDJ_EVENTS[$event]); ?><strong><?php echo esc_html(number_format_i18n($count($event))); ?></strong></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        </div>
+    <?php
+    xdj_report_table('每日访问与表单', ['日期','浏览','自愿计数浏览器','开始','成功'], $daily);
     $pages = $wpdb->get_results("SELECT page_id,locale,SUM(IF(metric='view',samples,0)),SUM(IF(metric='start',samples,0)),SUM(IF(metric='saved',samples,0))
         FROM $stats WHERE day >= $from GROUP BY page_id,locale ORDER BY 3 DESC LIMIT 30", ARRAY_N);
     foreach ($pages as &$row) $row[0] = get_the_title($row[0]) ?: '已移除';

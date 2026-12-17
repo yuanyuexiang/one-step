@@ -24,21 +24,36 @@ add_action('init', function () {
     }
 }, 99);
 
+// Keep WordPress in charge of building and filtering links for each role.
+const XDJ_ADMIN_GROUPS = [
+    'operations'=>['index.php'=>'home', 'xdj-inquiries'=>'mail', 'xdj-metrics'=>'chart'],
+    'catalog'=>['edit.php?post_type=product'=>'box', 'edit.php?post_type=solution'=>'bulb',
+        'edit.php?post_type=case_study'=>'book', 'edit.php?post_type=market'=>'map'],
+    'content'=>['edit.php?post_type=page'=>'page', 'edit.php'=>'pen', 'upload.php'=>'media',
+        'mlang'=>'lang', 'edit-comments.php'=>'speech'],
+    'system'=>['themes.php'=>'palette', 'plugins.php'=>'plug', 'users.php'=>'account',
+        'profile.php'=>'account', 'tools.php'=>'tool', 'options-general.php'=>'sliders'],
+];
+
 add_action('admin_menu', function () {
     global $menu, $submenu;
     foreach ($menu as &$item) {
         if ($item[2] === 'index.php') $item[0] = '运营工作台';
         if ($item[2] === 'options-general.php') $item[0] = '系统设置';
         if ($item[2] === 'themes.php') $item[0] = '网站外观';
+        foreach (XDJ_ADMIN_GROUPS as $group=>$icons) {
+            if (isset($icons[$item[2]])) {
+                $item[4] = ($item[4] ?? '').' xdj-nav-'.$group.' xdj-glyph-'.$icons[$item[2]];
+                break;
+            }
+        }
     }
     unset($item);
     if (isset($submenu['index.php'][0])) $submenu['index.php'][0][0] = '工作台首页';
 }, 99);
 add_filter('custom_menu_order', '__return_true');
 add_filter('menu_order', function ($order) {
-    $preferred = ['index.php','separator1','xdj-inquiries','edit.php?post_type=product','edit.php?post_type=solution',
-        'edit.php?post_type=case_study','edit.php?post_type=market','edit.php?post_type=page','edit.php','upload.php',
-        'mlang','separator2','themes.php','plugins.php','users.php','tools.php','options-general.php'];
+    $preferred = array_keys(array_merge(...array_values(XDJ_ADMIN_GROUPS)));
     return array_merge(array_values(array_intersect($preferred, $order)), array_values(array_diff($order, $preferred)));
 });
 add_filter('admin_title', function ($title) {
@@ -51,9 +66,16 @@ add_action('admin_bar_menu', function ($bar) {
     if (is_admin()) $bar->remove_node('wp-logo');
 }, 100);
 
+function xdj_admin_icon($name) {
+    $url = plugins_url('assets/admin-icons.svg', dirname(__DIR__).'/xdj-business.php');
+    return '<svg class="xdj-icon" aria-hidden="true" focusable="false"><use href="'.esc_url($url.'#'.$name).'"></use></svg>';
+}
+
 add_action('admin_enqueue_scripts', function () {
     wp_enqueue_style('xdj-admin', plugins_url('assets/admin.css', dirname(__DIR__).'/xdj-business.php'), [],
         filemtime(dirname(__DIR__).'/assets/admin.css'));
+    wp_enqueue_script('xdj-admin', plugins_url('assets/admin.js', dirname(__DIR__).'/xdj-business.php'), ['common'],
+        filemtime(dirname(__DIR__).'/assets/admin.js'), true);
 });
 add_filter('admin_body_class', fn($classes) => $classes.' xdj-admin');
 add_action('login_enqueue_scripts', function () {
