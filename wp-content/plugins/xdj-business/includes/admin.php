@@ -67,13 +67,23 @@ add_action('admin_bar_menu', function ($bar) {
 }, 100);
 
 function xdj_admin_icon($name) {
-    $url = plugins_url('assets/admin-icons.svg', dirname(__DIR__).'/xdj-business.php');
-    return '<svg class="xdj-icon" aria-hidden="true" focusable="false"><use href="'.esc_url($url.'#'.$name).'"></use></svg>';
+    return '<svg class="xdj-icon" aria-hidden="true" focusable="false"><use href="#xdj-icon-'.esc_attr($name).'"></use></svg>';
 }
+
+// The complete, permission-filtered menu is available here, before page content and footer scripts.
+add_action('in_admin_header', function () {
+    $assets = dirname(__DIR__).'/assets/';
+    echo '<div hidden aria-hidden="true">';
+    readfile($assets.'admin-icons.svg');
+    echo '</div>';
+    wp_print_inline_script_tag("document.dispatchEvent(new Event('xdj-admin-menu'));");
+}, 0);
 
 add_action('admin_enqueue_scripts', function () {
     wp_enqueue_style('xdj-admin', plugins_url('assets/admin.css', dirname(__DIR__).'/xdj-business.php'), [],
         filemtime(dirname(__DIR__).'/assets/admin.css'));
+    wp_enqueue_script('xdj-admin-navigation', plugins_url('assets/admin-navigation.js', dirname(__DIR__).'/xdj-business.php'), [],
+        filemtime(dirname(__DIR__).'/assets/admin-navigation.js'), false);
     wp_enqueue_script('xdj-admin', plugins_url('assets/admin.js', dirname(__DIR__).'/xdj-business.php'), ['common'],
         filemtime(dirname(__DIR__).'/assets/admin.js'), true);
 });

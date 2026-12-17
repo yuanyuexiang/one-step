@@ -79,11 +79,17 @@
 .xdj-admin .xdj-lead details form > label { display:inline-block; margin:8px 12px 8px 0; }
 .xdj-admin .xdj-panel { overflow-x:auto; }
 
-/* Group the existing WordPress menu. Keep its original layout until enhancement is ready. */
+/* Reserve the saved menu width while the header streams in. Leave the native no-JS menu alone. */
 .xdj-icon { flex:none; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-.xdj-nav-ready { --xdj-side:220px; --xdj-toolbar:32px; --xdj-nav-line:#ffffff1a; }
-.xdj-nav-ready.xdj-compact { --xdj-side:66px; }
-.xdj-nav-ready #adminmenumain :is(#adminmenuback,#adminmenuwrap,#adminmenu) { width:var(--xdj-side); }
+.xdj-admin { --xdj-side:220px; --xdj-toolbar:32px; --xdj-nav-line:#ffffff1a; }
+@media(min-width:783px) {
+    .xdj-admin.folded { --xdj-side:66px; }
+}
+@media(min-width:783px) and (max-width:960px) {
+    .xdj-admin.auto-fold { --xdj-side:66px; }
+}
+.xdj-nav-pending #adminmenuwrap { visibility:hidden; }
+:is(.xdj-nav-pending,.xdj-nav-ready) #adminmenumain :is(#adminmenuback,#adminmenuwrap,#adminmenu) { width:var(--xdj-side); }
 .xdj-nav-ready #adminmenu { box-sizing:border-box; margin:0; padding:0 12px; scrollbar-width:thin; scrollbar-color:#595c53 transparent; }
 .xdj-nav-ready #adminmenu .wp-menu-separator,.xdj-nav-ready #adminmenu li.menu-top::after,
 .xdj-nav-ready #adminmenu li.menu-top > a.menu-top::after,.xdj-nav-ready #adminmenu .xdj-menu-icon::before,
@@ -136,7 +142,7 @@
 .xdj-compact #adminmenu li.menu-top .wp-submenu { left:100%!important; border-radius:0 6px 6px 0; }
 .xdj-compact #adminmenu li.menu-top > a.menu-top { justify-content:center; }
 @media(min-width:783px) {
-    .xdj-nav-ready #wpwrap :is(#wpcontent,#wpfooter) { margin-left:var(--xdj-side); }
+    :is(.xdj-nav-pending,.xdj-nav-ready) #wpwrap :is(#wpcontent,#wpfooter) { margin-left:var(--xdj-side); }
     body.xdj-nav-ready:not(.is-fullscreen-mode) .interface-interface-skeleton { left:var(--xdj-side); }
     body.xdj-nav-ready .theme-browser ~ .theme-overlay .theme-wrap { left:calc(var(--xdj-side) + 30px); }
 }

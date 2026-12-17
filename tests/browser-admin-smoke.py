@@ -17,6 +17,14 @@ def read_count(value):
     return int(''.join(c for c in value if c.isdigit()))
 
 
+def check_menu_navigation(page, target, width):
+    page.click(target + ' > a')
+    page.wait_for_load_state('load')
+    expect(page.locator(target + '.current, ' + target + '.wp-has-current-submenu')).to_be_visible()
+    frames = page.evaluate('window.menuFrames')
+    assert frames and all(frame == [width, width, 4, True, 0] for frame in frames), (target, frames)
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     page = browser.new_page(viewport={'width': 1470, 'height': 840})
@@ -64,7 +72,27 @@ with sync_playwright() as playwright:
     if was_folded:
         fold.click()
     try:
-        assert page.locator('#adminmenu').bounding_box()['width'] == 220
+        # Check visible frames during parsing and sample before deferred jQuery ready handlers.
+        page.add_init_script("""(() => {
+            const frames = window.menuFrames = [];
+            function sample() {
+                const menu = document.getElementById('adminmenu');
+                const content = document.getElementById('wpcontent');
+                if (!menu || getComputedStyle(menu).visibility !== 'visible') return;
+                const icon = menu.querySelector('#menu-dashboard .xdj-icon');
+                frames.push([menu.offsetWidth, content?.getBoundingClientRect().left,
+                    menu.querySelectorAll('.xdj-nav-heading').length, !!icon?.getBBox().width,
+                    menu.querySelector('#menu-settings')?.offsetHeight]);
+            }
+            document.addEventListener('DOMContentLoaded', sample, {once: true});
+            requestAnimationFrame(function tick() {
+                sample();
+                if (document.readyState !== 'complete') requestAnimationFrame(tick);
+            });
+        })();""")
+        check_menu_navigation(page, '#toplevel_page_xdj-inquiries', 220)
+        check_menu_navigation(page, '#menu-dashboard', 220)
+        check_menu_navigation(page, '#toplevel_page_xdj-metrics', 220)
         page.press('#menu-posts-product > a', 'Space')
         assert page.is_visible('#menu-posts-product .wp-submenu')
         page.click('#menu-pages > a')
@@ -76,6 +104,7 @@ with sync_playwright() as playwright:
         page.click('.xdj-nav-heading button')
         fold.click()
         assert page.locator('#adminmenu').bounding_box()['width'] == 66
+        check_menu_navigation(page, '#toplevel_page_xdj-inquiries', 66)
         page.hover('#menu-posts-product > a')
         expect(page.locator('#menu-posts-product .wp-submenu')).to_be_in_viewport()
     finally:
